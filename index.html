@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAITO X KAYZEN - OSINT Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/output.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #000000, #0a0a0a, #1a0033);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 0, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, rgba(255, 0, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Effets Neon améliorés */
+        .neon-text {
+            text-shadow: 
+                0 0 10px #ff00ff,
+                0 0 20px #ff00ff,
+                0 0 30px #ff00ff,
+                0 0 40px #ff00ff,
+                0 0 70px #ff00ff,
+                0 0 80px #ff00ff,
+                0 0 100px #ff00ff,
+                0 0 150px #ff00ff;
+            animation: neon-flicker 2s infinite alternate;
+        }
+        
+        .neon-border {
+            border: 2px solid #00ffff;
+            box-shadow: 
+                0 0 10px #00ffff,
+                inset 0 0 10px rgba(0, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .neon-border::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+            z-index: -1;
+            filter: blur(10px);
+            opacity: 0.7;
+        }
+        
+        @keyframes neon-flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+        
+        @keyframes neon-pulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 10px #00ffff,
+                    0 0 20px #00ffff,
+                    0 0 30px #00ffff;
+            }
+            50% { 
+                box-shadow: 
+                    0 0 20px #00ffff,
+                    0 0 30px #00ffff,
+                    0 0 40px #00ffff,
+                    0 0 50px #00ffff;
+            }
+        }
+        
+        /* Glass effect amélioré */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Boutons avec effet neon */
+        .btn {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 30px rgba(255, 0, 255, 0.5),
+                0 0 20px rgba(0, 255, 255, 0.5);
+        }
+        
+        /* Cartes d'outils avec sélection */
+        .tool-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .tool-card:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: #00ffff;
+            box-shadow: 
+                0 15px 40px rgba(0, 255, 255, 0.3),
+                0 0 30px rgba(0, 255, 255, 0.2);
+        }
+        
+        .tool-card.selected {
+            border: 2px solid #ff00ff;
+            background: rgba(255, 0, 255, 0.1);
+            box-shadow: 
+                0 0 30px rgba(255, 0, 255, 0.5),
+                inset 0 0 20px rgba(255, 0, 255, 0.1);
+            animation: neon-pulse 2s infinite;
+        }
+        
+        /* Champs input avec effet neon */
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.5),
+                inset 0 0 10px rgba(0, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        /* Animations */
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 5% auto;
+            position: relative;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(0, 255, 255, 0.2);
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="orbitron text-5xl md:text-6xl font-black mb-4 neon-text">
+                KAITO X KAYZEN
+            </h1>
+            <p class="text-xl text-purple-300 mb-2">OSINT Lookup Tools</p>
+            <div class="flex justify-center gap-4 text-sm text-gray-400 flex-wrap">
+                <span class="security-badge"><i class="fas fa-shield-alt mr-1"></i> Client-Side</span>
+                <span><i class="fas fa-tools"></i> 24 Tools</span>
+                <span><i class="fas fa-code"></i> JavaScript</span>
+                <span id="connectionStatus">
+                    <span class="status-indicator status-disconnected"></span>
+                    <span id="statusText">Prêt</span>
+                </span>
+            </div>
+        </header>
+
+        <div class="auth-section neon-border">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold flex items-center">
+                        <i class="fas fa-lock text-purple-400 mr-2"></i>
+                        Accès Sécurisé Requis
+                    </h2>
+                    <div id="authStatus" class="text-sm">
+                        <span class="status-indicator status-disconnected"></span>
+                        <span id="authText">Verrouillé</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-2">Clé d'accès</label>
+                        <input type="password" id="apiKeyInput" placeholder="Entrez votre clé d'accès..." 
+                               class="w-full">
+                        <p class="text-xs text-gray-400 mt-1">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Clé requise pour déverrouiller les outils OSINT
+                        </p>
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="saveApiKey()" 
+                                class="w-full btn">
+                            <i class="fas fa-unlock mr-2"></i>Déverrouiller
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="authMessage" class="mt-4 hidden"></div>
+            </div>
+
+            <!-- Message d'avertissement quand non authentifié -->
+            <div id="lockedMessage" class="text-center py-12">
+                <div class="max-w-2xl mx-auto">
+                    <i class="fas fa-lock text-6xl text-purple-400 mb-4 opacity-50 float-animation"></i>
+                    <h3 class="text-2xl font-bold mb-4 neon-text">Accès aux Outils OSINT Verrouillé</h3>
+                    <p class="text-gray-400 mb-6">
+                        Veuillez entrer votre clé d'accès pour débloquer les 24 outils d'investigation OSINT.
+                    </p>
+                    <div class="glass-effect rounded-lg p-6 text-left neon-border">
+                        <h4 class="font-semibold mb-3 text-purple-300">Outils disponibles :</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div class="flex items-center"><i class="fas fa-phone text-purple-400 mr-2"></i> Phone</div>
+                            <div class="flex items-center"><i class="fas fa-envelope text-blue-400 mr-2"></i> Email</div>
+                            <div class="flex items-center"><i class="fas fa-network-wired text-green-400 mr-2"></i> IP</div>
+                            <div class="flex items-center"><i class="fab fa-discord text-indigo-400 mr-2"></i> Discord</div>
+                            <div class="flex items-center"><i class="fas fa-globe text-yellow-400 mr-2"></i> Whois</div>
+                            <div class="flex items-center"><i class="fas fa-server text-cyan-400 mr-2"></i> DNS</div>
+                            <div class="flex items-center"><i class="fas fa-shield-alt text-red-400 mr-2"></i> Port Scan</div>
+                            <div class="flex items-center"><i class="fas fa-user-tag text-pink-400 mr-2"></i> Username</div>
+                            <div class="flex items-center"><i class="fab fa-tiktok text-black mr-2"></i> TikTok</div>
+                            <div class="flex items-center"><i class="fab fa-instagram text-purple-400 mr-2"></i> Instagram</div>
+                            <div class="flex items-center"><i class="fas fa-gamepad text-red-400 mr-2"></i> Roblox</div>
+                            <div class="flex items-center"><i class="fas fa-cube text-green-400 mr-2"></i> Minecraft</div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-4 text-center">... et 12 autres outils spécialisés</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools Grid (caché par défaut) -->
+            <div id="toolsContainer" class="hidden">
+                <!-- Search Bar -->
+                <div class="max-w-2xl mx-auto mb-8">
+                    <div class="glass-effect rounded-full px-6 py-3 flex items-center neon-border">
+                        <i class="fas fa-search text-purple-400 mr-3"></i>
+                        <input type="text" id="searchInput" placeholder="Rechercher un outil..." 
+                               class="bg-transparent outline-none flex-1 text-white placeholder-gray-400">
+                    </div>
+                </div>
+
+                <div class="grid" id="toolsGrid">
+                    <!-- Les outils seront générés dynamiquement par JavaScript -->
+                </div>
+            </div>
+    </div>
+
+    <!-- Modal pour afficher les résultats -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modalTitle" class="text-xl font-semibold"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration de l'application
+        const APP_CONFIG = {
+            name: 'KAITO X KAYZEN',
+            tools: [
+                {
+                    id: 'phone',
+                    name: 'Phone Lookup',
+                    icon: 'fa-phone',
+                    color: 'purple',
+                    description: 'Informations sur un numéro de téléphone',
+                    fields: [
+                        { type: 'select', name: 'country', label: 'Pays', options: [
+                            { value: 'FR', text: 'France (+33)' },
+                            { value: 'US', text: 'USA (+1)' },
+                            { value: 'CA', text: 'Canada (+1)' },
+                            { value: 'GB', text: 'UK (+44)' },
+                            { value: 'DE', text: 'Allemagne (+49)' }
+                        ]},
+                        { type: 'text', name: 'phone', placeholder: 'Numéro de téléphone' }
+                    ],
+                    rateLimit: '50 req/heure'
+                },
+                {
+                    id: 'email',
+                    name: 'Email Lookup',
+                    icon: 'fa-envelope',
+                    color: 'blue',
+                    description: 'Validation et informations email',
+                    fields: [
+                        { type: 'email', name: 'email', placeholder: 'adresse@email.com' }
+                    ],
+                    rateLimit: '30 req/heure'
+                },
+                {
+                    id: 'ip',
+                    name: 'IP Lookup',
+                    icon: 'fa-network-wired',
+                    color: 'green',
+                    description: 'Géolocalisation et infos IP',
+                    fields: [
+                        { type: 'text', name: 'ip', placeholder: 'IP (vide = votre IP)' }
+                    ],
+                    rateLimit: '100 req/heure'
+                },
+                {
+                    id: 'discord',
+                    name: 'Discord Info',
+                    icon: 'fab fa-discord',
+                    color: 'indigo',
+                    description: 'Informations utilisateur Discord',
+                    fields: [
+                        { type: 'text', name: 'user_id', placeholder: 'ID Discord' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'whois',
+                    name: 'Whois',
+                    icon: 'fa-globe-europe',
+                    color: 'yellow',
+                    description: 'Informations de domaine',
+                    fields: [
+                        { type: 'text', name: 'domain', placeholder: 'domaine.com' }
+                    ],
+                    rateLimit: '30 req/heure'
+                },
+                {
+                    id: 'dns',
+                    name: 'DNS Lookup',
+                    icon: 'fa-server',
+                    color: 'cyan',
+                    description: 'Enregistrements DNS',
+                    fields: [
+                        { type: 'text', name: 'domain', placeholder: 'domaine.com' }
+                    ],
+                    rateLimit: '50 req/heure'
+                },
+                {
+                    id: 'portscan',
+                    name: 'Port Scanner',
+                    icon: 'fa-shield-alt',
+                    color: 'red',
+                    description: 'Scan des ports ouverts',
+                    fields: [
+                        { type: 'text', name: 'target', placeholder: 'IP ou domaine' }
+                    ],
+                    rateLimit: '5 req/heure',
+                    warning: true
+                },
+                {
+                    id: 'username',
+                    name: 'Username Tracker',
+                    icon: 'fa-user-tag',
+                    color: 'pink',
+                    description: 'Recherche multi-plateformes',
+                    fields: [
+                        { type: 'text', name: 'username', placeholder: 'username' }
+                    ],
+                    rateLimit: '30 req/heure'
+                },
+                {
+                    id: 'tiktok',
+                    name: 'TikTok Info',
+                    icon: 'fab fa-tiktok',
+                    color: 'black',
+                    description: 'Vérification compte TikTok',
+                    fields: [
+                        { type: 'text', name: 'username', placeholder: '@username' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'instagram',
+                    name: 'Instagram Info',
+                    icon: 'fab fa-instagram',
+                    color: 'gradient',
+                    description: 'Vérification compte Instagram',
+                    fields: [
+                        { type: 'text', name: 'username', placeholder: '@username' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'roblox',
+                    name: 'Roblox Info',
+                    icon: 'fa-gamepad',
+                    color: 'red',
+                    description: 'Informations joueur Roblox',
+                    fields: [
+                        { type: 'text', name: 'user_id', placeholder: 'User ID' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'minecraft',
+                    name: 'Minecraft Info',
+                    icon: 'fa-cube',
+                    color: 'green',
+                    description: 'UUID et historique Minecraft',
+                    fields: [
+                        { type: 'text', name: 'username', placeholder: 'Username' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'iban',
+                    name: 'IBAN Validator',
+                    icon: 'fa-credit-card',
+                    color: 'blue',
+                    description: 'Validation IBAN',
+                    fields: [
+                        { type: 'text', name: 'iban', placeholder: 'FR76XXXX...' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'bin',
+                    name: 'BIN Lookup',
+                    icon: 'fa-credit-card',
+                    color: 'orange',
+                    description: 'Informations carte bancaire',
+                    fields: [
+                        { type: 'text', name: 'bin', placeholder: '6 premiers chiffres' }
+                    ],
+                    rateLimit: '30 req/heure'
+                },
+                {
+                    id: 'vat',
+                    name: 'VAT Validator',
+                    icon: 'fa-receipt',
+                    color: 'teal',
+                    description: 'Validation numéro TVA',
+                    fields: [
+                        { type: 'text', name: 'vat', placeholder: 'FRXX...' }
+                    ],
+                    rateLimit: '30 req/heure'
+                },
+                {
+                    id: 'threat',
+                    name: 'Threat Intel',
+                    icon: 'fa-exclamation-triangle',
+                    color: 'red',
+                    description: 'Analyse de menace IP',
+                    fields: [
+                        { type: 'text', name: 'ip', placeholder: 'Adresse IP' }
+                    ],
+                    rateLimit: '20 req/heure'
+                },
+                {
+                    id: 'proxy',
+                    name: 'Proxy Check',
+                    icon: 'fa-mask',
+                    color: 'purple',
+                    description: 'Détection proxy/VPN',
+                    fields: [
+                        { type: 'text', name: 'ip', placeholder: 'Adresse IP' }
+                    ],
+                    rateLimit: '50 req/heure'
+                },
+                {
+                    id: 'subdomains',
+                    name: 'Subdomains',
+                    icon: 'fa-sitemap',
+                    color: 'indigo',
+                    description: 'Recherche sous-domaines',
+                    fields: [
+                        { type: 'text', name: 'domain', placeholder: 'domaine.com' }
+                    ],
+                    rateLimit: '10 req/heure',
+                    warning: true
+                },
+                {
+                    id: 'mac',
+                    name: 'MAC Lookup',
+                    icon: 'fa-ethernet',
+                    color: 'gray',
+                    description: 'Constructeur adresse MAC',
+                    fields: [
+                        { type: 'text', name: 'mac', placeholder: '00:1A:2B...' }
+                    ],
+                    rateLimit: '50 req/heure'
+                },
+                {
+                    id: 'nitro',
+                    name: 'Nitro Generator',
+                    icon: 'fa-gift',
+                    color: 'gradient',
+                    description: 'Générateur codes Discord',
+                    fields: [
+                        { type: 'number', name: 'count', placeholder: 'Nombre', value: 5, min: 1, max: 10 }
+                    ],
+                    rateLimit: '5 req/heure',
+                    warning: true
+                }
+            ]
+        };
+
+        // État global de l'application
+        let appState = {
+            apiKey: localStorage.getItem('KaitoXKayzenTools_Osint') || '',
+            isAuthenticated: false,
+            rateLimits: {},
+            loading: false
+        };
+
+        // API JavaScript - Implémentation client-side
+        class OSINTAPI {
+            constructor() {
+                this.rateLimits = {};
+            }
+
+            // Validation des entrées
+            validateInput(data, rules) {
+                const errors = [];
+                
+                for (const [field, rule] of Object.entries(rules)) {
+                    const value = data[field];
+                    
+                    if (rule.required && (!value || value.trim() === '')) {
+                        errors.push(`Le champ ${field} est requis`);
+                        continue;
+                    }
+                    
+                    if (value && rule.type) {
+                        switch (rule.type) {
+                            case 'email':
+                                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                                    errors.push(`Format d'email invalide pour ${field}`);
+                                }
+                                break;
+                            case 'ip':
+                                if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(value)) {
+                                    errors.push(`Format d'IP invalide pour ${field}`);
+                                }
+                                break;
+                            case 'domain':
+                                if (!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/.test(value)) {
+                                    errors.push(`Format de domaine invalide pour ${field}`);
+                                }
+                                break;
+                            case 'mac':
+                                if (!/^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/.test(value)) {
+                                    errors.push(`Format MAC invalide pour ${field}`);
+                                }
+                                break;
+                        }
+                    }
+                    
+                    if (value && rule.maxLength && value.length > rule.maxLength) {
+                        errors.push(`Le champ ${field} dépasse la longueur maximale de ${rule.maxLength}`);
+                    }
+                }
+                
+                return errors;
+            }
+
+            // Rate limiting
+            checkRateLimit(toolId, maxRequests = 100, windowSeconds = 3600) {
+                const now = Date.now();
+                const window = windowSeconds * 1000;
+                
+                if (!this.rateLimits[toolId]) {
+                    this.rateLimits[toolId] = [];
+                }
+                
+                // Nettoyer les anciennes requêtes
+                this.rateLimits[toolId] = this.rateLimits[toolId].filter(
+                    timestamp => now - timestamp < window
+                );
+                
+                // Vérifier la limite
+                if (this.rateLimits[toolId].length >= maxRequests) {
+                    const oldestRequest = Math.min(...this.rateLimits[toolId]);
+                    const resetTime = Math.ceil((oldestRequest + window - now) / 1000);
+                    return {
+                        allowed: false,
+                        resetTime: resetTime,
+                        message: `Rate limit atteint. Réessayez dans ${resetTime} secondes.`
+                    };
+                }
+                
+                // Ajouter la requête actuelle
+                this.rateLimits[toolId].push(now);
+                
+                return {
+                    allowed: true,
+                    remaining: maxRequests - this.rateLimits[toolId].length,
+                    resetTime: Math.ceil(window / 1000)
+                };
+            }
+
+            // Phone Lookup
+            async phoneLookup(data) {
+                const rules = {
+                    phone: { required: true, type: 'phone', maxLength: 20 },
+                    country: { required: false }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('phone', 50, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                // Simulation de recherche téléphone
+                const phone = data.phone;
+                const country = data.country || 'FR';
+                const callingCodes = { 'FR': '33', 'US': '1', 'CA': '1', 'GB': '44', 'DE': '49' };
+                
+                return {
+                    phone: phone,
+                    country: country,
+                    calling_code: callingCodes[country] || '33',
+                    type: phone.length > 10 ? 'Mobile' : 'Fixed',
+                    carrier: 'Operator Simulation',
+                    location: 'City Simulation',
+                    valid: /^[\d\s\-\+\(\)]+$/.test(phone),
+                    formatted: phone.replace(/[^\d]/g, '').replace(/(\d{2})(?=\d)/g, '$1 ')
+                };
+            }
+
+            // Email Lookup
+            async emailLookup(data) {
+                const rules = {
+                    email: { required: true, type: 'email' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('email', 30, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const email = data.email;
+                const domain = email.split('@')[1];
+                
+                return {
+                    email: email,
+                    domain: domain,
+                    valid: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+                    disposable: domain.includes('tempmail') || domain.includes('10minutemail'),
+                    webmail: ['gmail', 'yahoo', 'outlook', 'hotmail'].some(provider => domain.includes(provider)),
+                    mx_records: ['mail.' + domain],
+                    spf: true,
+                    dmarc: true
+                };
+            }
+
+            // IP Lookup
+            async ipLookup(data) {
+                const rules = {
+                    ip: { required: false, type: 'ip' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('ip', 100, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const ip = data.ip || this.getClientIP();
+                
+                return {
+                    ip: ip,
+                    country: 'France',
+                    country_code: 'FR',
+                    region: 'Île-de-France',
+                    city: 'Paris',
+                    latitude: 48.8566,
+                    longitude: 2.3522,
+                    isp: 'ISP Simulation',
+                    org: 'Organization Simulation',
+                    asn: 'AS12345',
+                    timezone: 'Europe/Paris',
+                    is_proxy: false,
+                    is_vpn: false,
+                    is_tor: false
+                };
+            }
+
+            // Discord Info
+            async discordInfo(data) {
+                const rules = {
+                    user_id: { required: true, maxLength: 30 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('discord', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const userId = data.user_id;
+                
+                return {
+                    user_id: userId,
+                    username: 'User_' + userId.slice(-4),
+                    discriminator: '#' + Math.floor(Math.random() * 9999),
+                    avatar: `https://cdn.discordapp.com/avatars/${userId}/default.png`,
+                    created_at: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
+                    verified: Math.random() > 0.5,
+                    bot: false,
+                    flags: 0,
+                    premium_type: Math.floor(Math.random() * 3)
+                };
+            }
+
+            // Whois
+            async whoisInfo(data) {
+                const rules = {
+                    domain: { required: true, type: 'domain' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('whois', 30, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const domain = data.domain;
+                
+                return {
+                    domain: domain,
+                    registrar: 'Registrar Simulation',
+                    created_date: '2020-01-01',
+                    expiry_date: '2025-01-01',
+                    updated_date: '2023-01-01',
+                    status: ['clientTransferProhibited', 'clientUpdateProhibited'],
+                    name_servers: ['ns1.' + domain, 'ns2.' + domain],
+                    registrant: {
+                        name: 'Private Registration',
+                        organization: 'Privacy Service',
+                        country: 'FR'
+                    }
+                };
+            }
+
+            // DNS Lookup
+            async dnsLookup(data) {
+                const rules = {
+                    domain: { required: true, type: 'domain' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('dns', 50, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const domain = data.domain;
+                
+                return {
+                    domain: domain,
+                    records: {
+                        A: ['192.168.1.1', '192.168.1.2'],
+                        AAAA: ['2001:db8::1'],
+                        MX: ['10 mail.' + domain],
+                        TXT: ['v=spf1 include:_spf.' + domain + ' ~all'],
+                        NS: ['ns1.' + domain, 'ns2.' + domain]
+                    },
+                    ttl: 3600
+                };
+            }
+
+            // Port Scanner
+            async portScanner(data) {
+                const rules = {
+                    target: { required: true, maxLength: 100 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('portscan', 5, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const target = data.target;
+                const commonPorts = [21, 22, 23, 25, 53, 80, 110, 143, 443, 993, 995];
+                const results = {};
+                
+                commonPorts.forEach(port => {
+                    results[port] = Math.random() > 0.7 ? 'Open' : 'Closed';
+                });
+                
+                return {
+                    target: target,
+                    ports: results,
+                    scan_time: new Date().toISOString(),
+                    total_open: Object.values(results).filter(status => status === 'Open').length
+                };
+            }
+
+            // Username Tracker
+            async usernameTracker(data) {
+                const rules = {
+                    username: { required: true, maxLength: 50 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('username', 30, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const username = data.username;
+                const platforms = {
+                    'Twitter': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'Instagram': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'TikTok': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'YouTube': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'GitHub': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'Reddit': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'LinkedIn': Math.random() > 0.5 ? '✅ Found' : '❌ Not Found',
+                    'Discord': '❓ Cannot check'
+                };
+                
+                return platforms;
+            }
+
+            // Social Media Tools
+            async tiktokInfo(data) {
+                const rules = {
+                    username: { required: true, maxLength: 30 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('tiktok', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const username = data.username.replace('@', '');
+                
+                return {
+                    username: username,
+                    exists: Math.random() > 0.3,
+                    verified: Math.random() > 0.8,
+                    followers: Math.floor(Math.random() * 1000000),
+                    following: Math.floor(Math.random() * 10000),
+                    likes: Math.floor(Math.random() * 10000000),
+                    videos: Math.floor(Math.random() * 1000),
+                    bio: 'Bio simulation for ' + username
+                };
+            }
+
+            async instagramInfo(data) {
+                const rules = {
+                    username: { required: true, maxLength: 30 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('instagram', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const username = data.username.replace('@', '');
+                
+                return {
+                    username: username,
+                    exists: Math.random() > 0.3,
+                    verified: Math.random() > 0.8,
+                    followers: Math.floor(Math.random() * 1000000),
+                    following: Math.floor(Math.random() * 10000),
+                    posts: Math.floor(Math.random() * 1000),
+                    bio: 'Bio simulation for ' + username,
+                    private: Math.random() > 0.7
+                };
+            }
+
+            // Gaming Tools
+            async robloxInfo(data) {
+                const rules = {
+                    user_id: { required: true, maxLength: 30 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('roblox', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const userId = data.user_id;
+                
+                return {
+                    user_id: userId,
+                    username: 'Player_' + userId.slice(-4),
+                    display_name: 'Display_' + userId.slice(-4),
+                    created_at: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
+                    is_banned: false,
+                    is_online: Math.random() > 0.5,
+                    friends_count: Math.floor(Math.random() * 1000),
+                    followers_count: Math.floor(Math.random() * 500),
+                    following_count: Math.floor(Math.random() * 200)
+                };
+            }
+
+            async minecraftInfo(data) {
+                const rules = {
+                    username: { required: true, maxLength: 30 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('minecraft', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const username = data.username;
+                
+                return {
+                    username: username,
+                    uuid: this.generateUUID(),
+                    legacy: false,
+                    demo: false,
+                    created_at: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
+                    name_history: [username, 'OldName_' + Math.floor(Math.random() * 1000)],
+                    skins: ['https://textures.minecraft.net/texture/skin.png'],
+                    cape: Math.random() > 0.8
+                };
+            }
+
+            // Financial Tools
+            async ibanValidator(data) {
+                const rules = {
+                    iban: { required: true, maxLength: 34 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('iban', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const iban = data.iban.replace(/\s/g, '').toUpperCase();
+                
+                return {
+                    iban: iban,
+                    valid: /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban),
+                    country: iban.substring(0, 2),
+                    bank_code: iban.substring(4, 8),
+                    account_number: iban.substring(8, 24),
+                    check_digits: iban.substring(2, 4)
+                };
+            }
+
+            async binLookup(data) {
+                const rules = {
+                    bin: { required: true, maxLength: 8 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('bin', 30, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const bin = data.bin;
+                
+                return {
+                    bin: bin,
+                    brand: bin.startsWith('4') ? 'VISA' : bin.startsWith('5') ? 'Mastercard' : 'Other',
+                    type: 'Credit',
+                    level: 'Standard',
+                    country: 'FR',
+                    bank: 'Bank Simulation',
+                    website: 'https://bank-simulation.com'
+                };
+            }
+
+            async vatValidator(data) {
+                const rules = {
+                    vat: { required: true, maxLength: 20 }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('vat', 30, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const vat = data.vat.replace(/\s/g, '').toUpperCase();
+                
+                return {
+                    vat: vat,
+                    valid: /^FR[A-Z0-9]{11}$/.test(vat) || /^[A-Z]{2}\d{8,12}$/.test(vat),
+                    country: vat.substring(0, 2),
+                    company_number: vat.substring(2),
+                    company_name: 'Company Simulation',
+                    address: 'Address Simulation'
+                };
+            }
+
+            // Security Tools
+            async threatIntel(data) {
+                const rules = {
+                    ip: { required: false, type: 'ip' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('threat', 20, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const ip = data.ip || this.getClientIP();
+                
+                return {
+                    ip: ip,
+                    malicious: Math.random() > 0.9,
+                    reputation: Math.floor(Math.random() * 100),
+                    sources: Math.random() > 0.8 ? ['Source1', 'Source2'] : [],
+                    categories: Math.random() > 0.7 ? ['spam', 'malware'] : [],
+                    last_seen: Math.random() > 0.5 ? new Date().toISOString() : null
+                };
+            }
+
+            async proxyCheck(data) {
+                const rules = {
+                    ip: { required: false, type: 'ip' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('proxy', 50, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const ip = data.ip || this.getClientIP();
+                
+                return {
+                    ip: ip,
+                    proxy: Math.random() > 0.8,
+                    vpn: Math.random() > 0.7,
+                    tor: Math.random() > 0.9,
+                    datacenter: Math.random() > 0.6,
+                    mobile: Math.random() > 0.5
+                };
+            }
+
+            // Network Tools
+            async subdomainFinder(data) {
+                const rules = {
+                    domain: { required: true, type: 'domain' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('subdomains', 10, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const domain = data.domain;
+                const subdomains = [];
+                
+                // Générer des sous-domaines simulés
+                const commonSubs = ['www', 'mail', 'ftp', 'blog', 'shop', 'api', 'admin', 'test'];
+                commonSubs.forEach(sub => {
+                    if (Math.random() > 0.3) {
+                        subdomains.push(sub + '.' + domain);
+                    }
+                });
+                
+                return subdomains;
+            }
+
+            async macLookup(data) {
+                const rules = {
+                    mac: { required: true, type: 'mac' }
+                };
+                
+                const errors = this.validateInput(data, rules);
+                if (errors.length > 0) {
+                    return { error: 'Validation failed', details: errors };
+                }
+                
+                const rateLimit = this.checkRateLimit('mac', 50, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const mac = data.mac.toUpperCase();
+                const prefix = mac.substring(0, 8);
+                
+                return {
+                    mac: mac,
+                    prefix: prefix,
+                    vendor: 'Vendor Simulation',
+                    address: 'Address Simulation',
+                    country: 'Country Simulation',
+                    type: 'Type Simulation'
+                };
+            }
+
+            // Fun Tools
+            async nitroGen(data) {
+                const count = Math.min(Math.max(data.count || 5, 1), 10);
+                
+                const rateLimit = this.checkRateLimit('nitro', 5, 3600);
+                if (!rateLimit.allowed) {
+                    return { error: rateLimit.message };
+                }
+                
+                const codes = [];
+                for (let i = 0; i < count; i++) {
+                    codes.push(this.generateNitroCode());
+                }
+                
+                return codes;
+            }
+
+            // Utilitaires
+            getClientIP() {
+                return '192.168.1.' + Math.floor(Math.random() * 254 + 1);
+            }
+
+            generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+
+            generateNitroCode() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let code = '';
+                for (let i = 0; i < 16; i++) {
+                    if (i === 4 || i === 8 || i === 12) code += '-';
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+        }
+
+        // Instance de l'API
+        const api = new OSINTAPI();
+
+        // Initialisation de l'application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            renderTools();
+            setupEventListeners();
+            updateAuthStatus();
+            
+            if (appState.apiKey) {
+                document.getElementById('apiKeyInput').value = appState.apiKey;
+            }
+            
+            // Vérifier si la clé API est configurée
+            if (!appState.apiKey || appState.apiKey !== 'KaitoXKayzenTools\'Osint') {
+                // Afficher le message verrouillé et cacher les outils
+                document.querySelector('.auth-section').classList.remove('hidden');
+                document.getElementById('lockedMessage').classList.remove('hidden');
+                document.getElementById('toolsContainer').classList.add('hidden');
+                updateAuthStatus(false);
+            } else {
+                // Masquer l'authentification et afficher les outils directement
+                document.querySelector('.auth-section').classList.add('hidden');
+                document.getElementById('lockedMessage').classList.add('hidden');
+                document.getElementById('toolsContainer').classList.remove('hidden');
+                updateAuthStatus(true);
+                enableAllTools();
+            }
+        }
+
+        function renderTools() {
+            const toolsGrid = document.getElementById('toolsGrid');
+            toolsGrid.innerHTML = '';
+            
+            APP_CONFIG.tools.forEach(tool => {
+                const toolCard = createToolCard(tool);
+                toolsGrid.appendChild(toolCard);
+            });
+        }
+
+        function createToolCard(tool) {
+            const card = document.createElement('div');
+            card.className = 'tool-card glass-effect slide-in';
+            card.dataset.toolId = tool.id;
+            
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 flex items-center justify-center mr-3">
+                            <i class="fas ${tool.icon} text-white"></i>
+                        </div>
+                        <h3 class="font-semibold text-lg">${tool.name}</h3>
+                    </div>
+                    ${tool.warning ? '<i class="fas fa-exclamation-triangle text-yellow-400"></i>' : ''}
+                </div>
+                <p class="text-gray-300 text-sm mb-4">${tool.description}</p>
+                <div class="text-xs text-gray-400 mb-4">
+                    <i class="fas fa-clock mr-1"></i>${tool.rateLimit}
+                </div>
+                <div class="space-y-3">
+                    ${tool.fields.map(field => `
+                        <div>
+                            ${field.label ? `<label class="block text-sm font-medium mb-1">${field.label}</label>` : ''}
+                            ${field.type === 'select' ? 
+                                `<select id="${tool.id}${field.name.charAt(0).toUpperCase() + field.name.slice(1)}" class="w-full">
+                                    ${field.options.map(option => `<option value="${option.value}">${option.text}</option>`).join('')}
+                                </select>` :
+                                field.type === 'number' ?
+                                `<input type="number" id="${tool.id}Input" placeholder="${field.placeholder}" value="${field.value || ''}" min="${field.min || ''}" max="${field.max || ''}" class="w-full">` :
+                                `<input type="${field.type || 'text'}" id="${tool.id}Input" placeholder="${field.placeholder}" class="w-full">`
+                            }
+                        </div>
+                    `).join('')}
+                </div>
+                <button onclick="runTool('${tool.id}')" class="w-full btn mt-4">
+                    <i class="fas fa-play mr-2"></i>Exécuter
+                </button>
+            `;
+            
+            // Ajouter le système de sélection
+            card.addEventListener('click', function(e) {
+                if (!e.target.closest('button') && !e.target.closest('input') && !e.target.closest('select')) {
+                    selectTool(tool.id, card);
+                }
+            });
+            
+            return card;
+        }
+
+        // Système de sélection d'outils
+        let selectedTool = null;
+        
+        function selectTool(toolId, cardElement) {
+            // Désélectionner l'outil précédent
+            if (selectedTool) {
+                const prevCard = document.querySelector(`[data-tool-id="${selectedTool}"]`);
+                if (prevCard) {
+                    prevCard.classList.remove('selected');
+                }
+            }
+            
+            // Sélectionner le nouvel outil
+            selectedTool = toolId;
+            cardElement.classList.add('selected');
+            
+            // Effet visuel de sélection
+            const tool = APP_CONFIG.tools.find(t => t.id === toolId);
+            showSelectionEffect(tool);
+        }
+        
+        function showSelectionEffect(tool) {
+            // Créer un effet visuel temporaire
+            const effect = document.createElement('div');
+            effect.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(45deg, #ff00ff, #00ffff);
+                color: white;
+                padding: 20px 40px;
+                border-radius: 50px;
+                font-weight: bold;
+                z-index: 9999;
+                animation: selectionPop 1s ease-out forwards;
+                pointer-events: none;
+            `;
+            effect.innerHTML = `<i class="fas ${tool.icon} mr-2"></i>${tool.name} sélectionné`;
+            
+            // Ajouter l'animation CSS
+            if (!document.querySelector('#selectionAnimation')) {
+                const style = document.createElement('style');
+                style.id = 'selectionAnimation';
+                style.textContent = `
+                    @keyframes selectionPop {
+                        0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+                        50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+                        100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(effect);
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        function setupEventListeners() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', filterTools);
+            }
+            
+            // Fermer le modal quand on clique en dehors
+            window.addEventListener('click', function(event) {
+                const modal = document.getElementById('resultModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+        }
+
+        function getToolColor(colorName) {
+            const colors = {
+                purple: 'bg-purple-600',
+                blue: 'bg-blue-600',
+                green: 'bg-green-600',
+                red: 'bg-red-600',
+                yellow: 'bg-yellow-600',
+                cyan: 'bg-cyan-600',
+                indigo: 'bg-indigo-600',
+                pink: 'bg-pink-600',
+                orange: 'bg-orange-600',
+                teal: 'bg-teal-600',
+                gray: 'bg-gray-600',
+                black: 'bg-black',
+                gradient: 'bg-gradient-to-r from-purple-600 to-blue-600'
+            };
+            return colors[colorName] || colors.purple;
+        }
+
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const toolCards = document.querySelectorAll('.tool-card');
+                
+                toolCards.forEach(card => {
+                    const toolName = card.querySelector('h3').textContent.toLowerCase();
+                    const toolDesc = card.querySelector('p').textContent.toLowerCase();
+                    
+                    if (toolName.includes(searchTerm) || toolDesc.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // Enter key support
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        if (input.id === 'apiKeyInput') {
+                            saveApiKey();
+                        } else {
+                            const toolCard = input.closest('.tool-card');
+                            if (toolCard) {
+                                const toolName = toolCard.dataset.tool;
+                                const button = toolCard.querySelector('button');
+                                if (button && !button.disabled) {
+                                    button.click();
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // Gestion de l'authentification
+        function saveApiKey() {
+            const input = document.getElementById('apiKeyInput');
+            const key = input.value.trim();
+            
+            if (!key) {
+                showAuthMessage('Veuillez entrer votre clé d\'accès', 'error');
+                return;
+            }
+            
+            if (key !== 'KaitoXKayzenTools\'Osint') {
+                showAuthMessage('Clé d\'accès incorrecte', 'error');
+                return;
+            }
+            
+            appState.apiKey = key;
+            localStorage.setItem('KaitoXKayzenTools_Osint', key);
+            updateAuthStatus(true);
+            showAuthMessage('Accès déverrouillé ! Bienvenue dans les outils OSINT.', 'success');
+            
+            // Masquer la section d'authentification et afficher les outils
+            document.querySelector('.auth-section').classList.add('hidden');
+            document.getElementById('lockedMessage').classList.add('hidden');
+            document.getElementById('toolsContainer').classList.remove('hidden');
+            enableAllTools();
+        }
+
+        function updateAuthStatus(success = null) {
+            const statusDiv = document.getElementById('authStatus');
+            const statusText = document.getElementById('authText');
+            
+            if (success === true) {
+                statusDiv.innerHTML = '<span class="status-indicator status-connected"></span><span>Déverrouillé</span>';
+            } else if (success === false) {
+                statusDiv.innerHTML = '<span class="status-indicator status-disconnected"></span><span>Verrouillé</span>';
+            } else {
+                statusDiv.innerHTML = '<span class="status-indicator status-disconnected"></span><span>Verrouillé</span>';
+            }
+        }
+
+        function showAuthMessage(message, type) {
+            const messageDiv = document.getElementById('authMessage');
+            messageDiv.className = `mt-4 p-3 rounded ${type === 'success' ? 'bg-green-900 text-green-300' : type === 'warning' ? 'bg-orange-900 text-orange-300' : 'bg-red-900 text-red-300'}`;
+            messageDiv.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-times-circle'} mr-2"></i>${message}`;
+            messageDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+        function enableAllTools() {
+            document.querySelectorAll('.tool-card button').forEach(button => {
+                button.disabled = false;
+            });
+        }
+
+        function disableAllTools() {
+            document.querySelectorAll('.tool-card button').forEach(button => {
+                button.disabled = true;
+            });
+        }
+
+        // Exécution des outils
+        async function runTool(toolId) {
+            // Vérifier si la clé API est configurée
+            if (!appState.apiKey || appState.apiKey !== 'KaitoXKayzenTools\'Osint') {
+                showAuthMessage('Accès non autorisé. Veuillez vous authentifier.', 'error');
+                return;
+            }
+            
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<div class="loading-spinner inline-block mr-2"></div>Chargement...';
+            button.disabled = true;
+
+            try {
+                const data = collectToolData(toolId);
+                const result = await executeTool(toolId, data);
+                displayResult(toolId, result);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                displayResult(toolId, { error: 'Erreur lors de l\'exécution' }, 'error');
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function collectToolData(toolId) {
+            const tool = APP_CONFIG.tools.find(t => t.id === toolId);
+            const data = {};
+            
+            tool.fields.forEach(field => {
+                const element = document.getElementById(field.name);
+                if (element) {
+                    data[field.name] = element.value;
+                }
+            });
+            
+            return data;
+        }
+
+        async function executeTool(toolId, data) {
+            switch (toolId) {
+                case 'phone': return await api.phoneLookup(data);
+                case 'email': return await api.emailLookup(data);
+                case 'ip': return await api.ipLookup(data);
+                case 'discord': return await api.discordInfo(data);
+                case 'whois': return await api.whoisInfo(data);
+                case 'dns': return await api.dnsLookup(data);
+                case 'portscan': return await api.portScanner(data);
+                case 'username': return await api.usernameTracker(data);
+                case 'tiktok': return await api.tiktokInfo(data);
+                case 'instagram': return await api.instagramInfo(data);
+                case 'roblox': return await api.robloxInfo(data);
+                case 'minecraft': return await api.minecraftInfo(data);
+                case 'iban': return await api.ibanValidator(data);
+                case 'bin': return await api.binLookup(data);
+                case 'vat': return await api.vatValidator(data);
+                case 'threat': return await api.threatIntel(data);
+                case 'proxy': return await api.proxyCheck(data);
+                case 'subdomains': return await api.subdomainFinder(data);
+                case 'mac': return await api.macLookup(data);
+                case 'nitro': return await api.nitroGen(data);
+                default: return { error: 'Outil inconnu' };
+            }
+        }
+
+        function displayResult(toolId, result, status = 'success') {
+            const resultDiv = document.getElementById(`${toolId}Result`);
+            resultDiv.classList.remove('hidden', 'success', 'error', 'warning');
+            resultDiv.classList.add(status);
+            
+            if (result.error) {
+                resultDiv.innerHTML = `<div class="text-red-400"><i class="fas fa-exclamation-circle mr-2"></i>${result.error}</div>`;
+                if (result.details) {
+                    resultDiv.innerHTML += `<div class="text-xs text-gray-400 mt-2">${result.details.join(', ')}</div>`;
+                }
+            } else if (toolId === 'nitro') {
+                displayNitroResult(resultDiv, result);
+            } else if (toolId === 'username') {
+                displayUsernameResult(resultDiv, result);
+            } else if (toolId === 'portscan') {
+                displayPortscanResult(resultDiv, result);
+            } else if (toolId === 'subdomains') {
+                displaySubdomainsResult(resultDiv, result);
+            } else {
+                displayDefaultResult(resultDiv, result);
+            }
+        }
+
+        function displayNitroResult(resultDiv, result) {
+            const codes = Array.isArray(result) ? result : [];
+            resultDiv.innerHTML = `
+                <div class="text-green-400 mb-2"><i class="fas fa-check-circle mr-2"></i>${codes.length} codes générés:</div>
+                <div class="space-y-1 max-h-40 overflow-y-auto">
+                    ${codes.map(code => `<code class="text-xs bg-gray-800 px-2 py-1 rounded block">${code}</code>`).join('')}
+                </div>
+            `;
+        }
+
+        function displayUsernameResult(resultDiv, result) {
+            let html = '<div class="space-y-2">';
+            for (const [platform, status] of Object.entries(result)) {
+                const icon = status.includes('✅') ? 'fa-check-circle text-green-400' : 
+                            status.includes('❌') ? 'fa-times-circle text-red-400' : 
+                            'fa-question-circle text-yellow-400';
+                html += `<div><i class="fas ${icon} mr-2"></i><strong>${platform}:</strong> ${status}</div>`;
+            }
+            html += '</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        function displayPortscanResult(resultDiv, result) {
+            let html = '<div class="space-y-2">';
+            for (const [port, info] of Object.entries(result.ports || {})) {
+                const isOpen = info === 'Open';
+                const icon = isOpen ? 'fa-door-open text-green-400' : 'fa-door-closed text-red-400';
+                html += `<div><i class="fas ${icon} mr-2"></i><strong>Port ${port}:</strong> ${info}</div>`;
+            }
+            html += `<div class="text-sm text-gray-400 mt-2">Total ouvert: ${result.total_open || 0}</div>`;
+            html += '</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        function displaySubdomainsResult(resultDiv, result) {
+            const subdomains = Array.isArray(result) ? result : [];
+            resultDiv.innerHTML = `
+                <div class="text-green-400 mb-2"><i class="fas fa-check-circle mr-2"></i>${subdomains.length} sous-domaines trouvés:</div>
+                <div class="max-h-40 overflow-y-auto space-y-1">
+                    ${subdomains.slice(0, 20).map(sub => `<div class="text-xs">• ${sub}</div>`).join('')}
+                    ${subdomains.length > 20 ? `<div class="text-gray-400 text-xs">... et ${subdomains.length - 20} autres</div>` : ''}
+                </div>
+            `;
+        }
+
+        function displayDefaultResult(resultDiv, result) {
+            let html = '<div class="space-y-2">';
+            for (const [key, value] of Object.entries(result)) {
+                if (key !== 'error' && typeof value !== 'object') {
+                    html += `<div><strong class="text-purple-400">${key}:</strong> <span class="text-gray-300">${value}</span></div>`;
+                } else if (typeof value === 'object' && value !== null) {
+                    html += `<div><strong class="text-purple-400">${key}:</strong></div>`;
+                    html += `<div class="ml-4 text-sm text-gray-300">${JSON.stringify(value, null, 2)}</div>`;
+                }
+            }
+            html += '</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        // Modal functions
+        function openModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('resultModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
